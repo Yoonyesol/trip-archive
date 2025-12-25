@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.triparchive.trip_archive.mapper.TripMapper">
+    <resultMap id="TripResultMap" type="com.triparchive.trip_archive.entity.Trip">
+        <id property="tripId" column="trip_id"/>
+        <result property="username" column="username"/>
+        <result property="title" column="title"/>
+        <result property="startDate" column="start_date"/>
+        <result property="endDate" column="end_date"/>
+        <result property="description" column="description"/>
+        <result property="inviteCode" column="invite_code"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="findById" resultMap="TripResultMap">
+        SELECT * FROM trips WHERE trip_id = #{tripId}
+    </select>
+    <select id="findByInviteCode" resultMap="TripResultMap">
+        SELECT * FROM trips WHERE invite_code = #{invitecode}
+    </select>
+    <select id="selectTripSummariesByUsername" resultType="com.triparchive.trip_archive.dto.TripSummaryDto">
+        SELECT
+            t.trip_id as tripId,
+            t.title,
+            t.description,
+            t.start_date as startDate,
+            t.end_date as endDate,
+            (SELECT COUNT(*) FROM trip_members tm WHERE tm.trip_id = t.trip_id) as memberCount,
+            (SELECT COUNT(*) FROM map_regions mr WHERE mr.trip_id = t.trip_id) as regionCount,
+            (SELECT COUNT(*) FROM reviews r WHERE r.trip_id = t.trip_id) as reviewCount,
+            (SELECT COUNT(*) FROM itinerary_items ii WHERE ii.trip_id = t.trip_id) as placeCount
+        FROM trips t
+        LEFT JOIN trip_members m ON t.trip_id = m.trip_id
+        WHERE t.username = #{username} OR m.username = #{username}
+        GROUP BY t.trip_id
+        ORDER BY t.start_date DESC
+    </select>
+
+    <select id="selectTripsByUserId" resultType="com.triparchive.trip_archive.dto.TripResponseDto">
+        SELECT
+            t.trip_id as tripId,
+            t.title,
+            t.start_date as startDate,
+            t.end_date as endDate,
+            t.description,
+            t.username as creatorUsername,
+            (SELECT COUNT(*) FROM trip_members tm WHERE tm.trip_id = t.trip_id) as memberCount,
+            CASE
+                WHEN t.end_date >= CURDATE() THEN 'active'
+                ELSE 'completed'
+            END as status,
+            t.invite_code as inviteCode
+        FROM trips t
+        JOIN trip_members m ON t.trip_id = m.trip_id
+        WHERE m.username = #{username}
+        <if test="status == 'active'">
+            AND t.end_date >= CURDATE()
+        </if>
+        <if test="status == 'completed'">
+            AND t.end_date &lt; CURDATE()
+        </if>
+        ORDER BY t.start_date DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countTripsByUserId" resultType="long">
+        SELECT COUNT(DISTINCT t.trip_id)
+        FROM trips t
+        JOIN trip_members m ON t.trip_id = m.trip_id
+        WHERE m.username = #{username}
+        <if test="status == 'active'">
+            AND t.end_date >= CURDATE()
+        </if>
+        <if test="status == 'completed'">
+            AND t.end_date &lt; CURDATE()
+        </if>
+    </select>
+
+    <select id="selectTripMembers" resultType="com.triparchive.trip_archive.dto.TripMemberDto">
+        SELECT
+            u.username,
+            u.nickname,
+            u.url,
+            tm.joined_at as joinedAt
+        FROM trip_members tm
+        JOIN users u ON tm.username = u.username
+        WHERE tm.trip_id = #{tripId}
+    </select>
+
+    <insert id="insertTrip" parameterType="com.triparchive.trip_archive.entity.Trip" useGeneratedKeys="true" keyProperty="tripId">
+        INSERT INTO trips (username, title, start_date, end_date, description, invite_code, status, created_at)
+        VALUES (#{username}, #{title}, #{startDate}, #{endDate}, #{description}, #{inviteCode}, 'ACTIVE', #{createdAt})
+    </insert>
+
+    <insert id="insertTripMember">
+        INSERT INTO trip_members (trip_id, username, joined_at)
+        VALUES (#{tripId}, #{username}, NOW())
+    </insert>
+
+    <update id="updateTrip" parameterType="com.triparchive.trip_archive.entity.Trip">
+        UPDATE trips
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt},</if>
+        </set>
+        WHERE trip_id = #{tripId}
+    </update>
+
+    <delete id="deleteTrip">
+        DELETE FROM trips WHERE trip_id = #{tripId}
+    </delete>
+    <resultMap id="ItineraryItemResultMap" type="com.triparchive.trip_archive.dto.ItineraryItemDto">
+        <id property="id" column="id"/>
+        <result property="placeId" column="placeId"/>
+        <result property="place_name" column="place_name"/>
+        <result property="address" column="address"/>
+        <result property="lat" column="lat"/>
+        <result property="lng" column="lng"/>
+        <result property="category" column="category"/>
+        <result property="order" column="order"/>
+        <result property="isVisited" column="isVisited"/>
+        <result property="avgRating" column="avgRating"/>
+        <result property="ratingCount" column="ratingCount"/>
+        <result property="addedAt" column="addedAt"/>
+        <result property="dayNumber" column="dayNumber"/>
+        <association property="addedBy" javaType="com.triparchive.trip_archive.dto.ItineraryItemDto$AddedByDto">
+            <result property="username" column="addedByUsername"/>
+            <result property="nickname" column="addedByNickname"/>
+        </association>
+    </resultMap>
+
+    <select id="selectItineraryItems" resultMap="ItineraryItemResultMap">
+        SELECT
+            ii.item_id as id,
+            ii.place_id as placeId,
+            ii.place_name as place_name,
+            ii.address,
+            ii.lat,
+            ii.lng,
+            ii.category,
+            ii.order_index as `order`,
+            ii.is_visited as isVisited,
+            ii.created_at as addedAt,
+            ii.day_number as dayNumber,
+            u.username as addedByUsername,
+            u.nickname as addedByNickname,
+            COALESCE((SELECT AVG(r.rating) FROM reviews r WHERE r.place_name = ii.place_name), 0.0) as avgRating,
+            (SELECT COUNT(*) FROM reviews r WHERE r.place_name = ii.place_name) as ratingCount
+        FROM itinerary_items ii
+        LEFT JOIN users u ON ii.username = u.username
+        WHERE ii.trip_id = #{tripId}
+        ORDER BY ii.day_number ASC, ii.order_index ASC
+    </select>
+
+    <delete id="deleteAllItineraryItems">
+        DELETE FROM itinerary_items WHERE trip_id = #{tripId}
+    </delete>
+
+    <insert id="bulkInsertItineraryItems" parameterType="java.util.List">
+        INSERT INTO itinerary_items (
+            trip_id, day_number, order_index, place_name, place_id,
+            address, lat, lng, category, is_visited, username, created_at
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.tripId}, #{item.dayNumber}, #{item.orderIndex}, #{item.placeName}, #{item.placeId},
+                #{item.address}, #{item.lat}, #{item.lng}, #{item.category}, #{item.isVisited}, #{item.username}, #{item.createdAt}
+            )
+        </foreach>
+    </insert>
+</mapper>

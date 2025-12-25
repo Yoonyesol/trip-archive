@@ -1,0 +1,41 @@
+<svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+  <!-- Character (Side View - Walking Right) -->
+  <g transform="translate(25, 10)">
+    <!-- Head -->
+    <rect x="10" y="0" width="20" height="20" fill="#FFCC80"/> <!-- Face -->
+    <rect x="10" y="0" width="20" height="6" fill="#3E2723"/> <!-- Hair Top -->
+    <rect x="8" y="4" width="4" height="10" fill="#3E2723"/> <!-- Hair Back -->
+    <rect x="24" y="6" width="2" height="2" fill="#000000"/> <!-- Eye (Right side) -->
+    
+    <!-- Bucket Hat -->
+    <rect x="6" y="-4" width="28" height="6" fill="#1565C0"/> <!-- Hat Brim -->
+    <rect x="10" y="-10" width="20" height="6" fill="#1565C0"/> <!-- Hat Top -->
+
+    <!-- Body -->
+    <rect x="10" y="20" width="16" height="24" fill="#E3F2FD"/> <!-- Shirt -->
+    <rect x="10" y="24" width="16" height="2" fill="#1565C0"/> <!-- Stripe -->
+    <rect x="10" y="30" width="16" height="2" fill="#1565C0"/> <!-- Stripe -->
+    
+    <!-- Arm (Holding Bag - Right side/Front) -->
+    <rect x="18" y="22" width="6" height="14" fill="#E3F2FD"/> <!-- Sleeve -->
+    <rect x="20" y="36" width="4" height="8" fill="#FFCC80"/> <!-- Arm -->
+    <rect x="20" y="44" width="4" height="4" fill="#FFCC80"/> <!-- Hand -->
+
+    <!-- Legs (Walking Stance) -->
+    <rect x="10" y="44" width="6" height="16" fill="#37474F"/> <!-- Back Leg -->
+    <rect x="20" y="44" width="6" height="16" fill="#37474F"/> <!-- Front Leg -->
+    
+    <!-- Shoes -->
+    <rect x="8" y="58" width="8" height="4" fill="#FFFFFF"/>
+    <rect x="20" y="58" width="8" height="4" fill="#FFFFFF"/>
+
+    <!-- Travel Bag (Suitcase - Being pulled behind/side) -->
+    <g transform="translate(26, 42)">
+      <rect x="0" y="0" width="2" height="10" fill="#424242"/> <!-- Handle -->
+      <rect x="-4" y="10" width="14" height="18" fill="#D84315"/> <!-- Case Body -->
+      <rect x="-4" y="14" width="14" height="2" fill="#BF360C"/> <!-- Detail -->
+      <rect x="-2" y="28" width="2" height="2" fill="#212121"/> <!-- Wheel -->
+      <rect x="6" y="28" width="2" height="2" fill="#212121"/> <!-- Wheel -->
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.triparchive.trip_archive.mapper.MapRegionMapper">
+
+    <resultMap id="MapRegionResultMap" type="com.triparchive.trip_archive.entity.MapRegion">
+        <id property="mapId" column="map_id"/>
+        <result property="username" column="username"/>
+        <result property="tripId" column="trip_id"/>
+        <result property="province" column="province"/>
+        <result property="city" column="city"/>
+        <result property="color" column="color"/>
+        <result property="colorName" column="color_name"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="findAllByUsername" resultMap="MapRegionResultMap">
+        SELECT * FROM map_regions 
+        WHERE username = #{username} 
+          AND (trip_id IS NULL OR trip_id = 0)
+          AND UPPER(color) != '#E8E8E8'
+          AND color_name NOT IN ('Reset', '초기화')
+    </select>
+
+    <select id="findAllByTripId" resultMap="MapRegionResultMap">
+        SELECT * FROM map_regions 
+        WHERE trip_id = #{tripId} 
+          AND UPPER(color) != '#E8E8E8'
+          AND color_name NOT IN ('Reset', '초기화')
+    </select>
+
+    <select id="findByUsernameAndProvinceAndCity" resultMap="MapRegionResultMap">
+        SELECT * FROM map_regions 
+        WHERE username = #{username} AND province = #{province} AND city = #{city}
+    </select>
+    
+    <select id="findByTripIdAndProvinceAndCity" resultMap="MapRegionResultMap">
+        SELECT * FROM map_regions 
+        WHERE trip_id = #{tripId} AND province = #{province} AND city = #{city}
+    </select>
+
+    <select id="findRecentByUsername" resultMap="MapRegionResultMap">
+        SELECT * FROM map_regions
+        WHERE username = #{username} 
+          AND (trip_id IS NULL OR trip_id = 0)
+          AND UPPER(color) != '#E8E8E8'
+          AND color_name NOT IN ('Reset', '초기화')
+        ORDER BY updated_at DESC
+        LIMIT 5
+    </select>
+
+    <insert id="insert">
+        INSERT INTO map_regions (username, trip_id, province, city, color, color_name, created_at, updated_at)
+        VALUES (#{username}, #{tripId}, #{province}, #{city}, #{color}, #{colorName}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE map_regions
+        SET color = #{color},
+            color_name = #{colorName},
+            trip_id = #{tripId},
+            updated_at = NOW()
+        WHERE map_id = #{mapId}
+    </update>
+    
+    <delete id="delete">
+        DELETE FROM map_regions WHERE map_id = #{mapId}
+    </delete>
+
+    <select id="findTopRegions" resultType="com.triparchive.trip_archive.dto.TopRegionDto">
+        SELECT
+            province,
+            city,
+            COUNT(*) as visitCount
+        FROM map_regions
+        WHERE (trip_id IS NULL OR trip_id = 0)
+          AND UPPER(color) != '#E8E8E8'
+          AND color_name NOT IN ('Reset', '초기화')
+        GROUP BY province, city
+        ORDER BY visitCount DESC, MAX(created_at) DESC
+            LIMIT #{limit}
+    </select>
+</mapper>

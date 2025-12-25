@@ -1,0 +1,93 @@
+:root {
+  --cy-cyan: #238db4;
+  --cy-sky-blue: #00a8ff;
+  --cy-grey: #eeeeee;
+  --cy-dark-grey: #2c3e50;
+  --cy-orange: #ff8a00;
+  --cy-white: #ffffff;
+  --cy-blue: #1f4e79;
+
+  /* Retro Pixel Theme */
+  --cy-border-dashed: 1px dashed #a3a3a3;
+  --cy-border-solid: 1px solid #a3a3a3;
+  --cy-border-pixel: 1px solid #333; /* Dark pixel border */
+  --cy-shadow-pixel: 2px 2px 0px rgba(0, 0, 0, 0.1); /* Hard shadow */
+
+  /* Font families */
+  --font-default: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  --font-retro: "DungGeunMo", "Dotum", "Gulim", sans-serif;
+
+  /* Legacy variable for backward compatibility */
+  --cy-font-family: var(--font-retro);
+
+  --cy-bg-outer: #b2ebf4;
+  --cy-text-black: #333333;
+  --cy-text-dark: #555555;
+  --cy-text-light: #666666;
+  --cy-red: #ff5757;
+  --cy-pink: #ff69b4;
+  --cy-blue-light: #4a90e2;
+  --cy-border-light: #cccccc;
+  --cy-border-medium: #777777;
+  --cy-border-red-deep: #cc0000;
+  --cy-green: #42b983;
+  --cy-bg-light: #f9f9f9;
+}
+
+@font-face {
+  font-family: "DungGeunMo";
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff")
+    format("woff");
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* Global font: Noto Sans KR */
+body {
+  background-color: #808080;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: var(--font-default);
+}
+
+* {
+  font-family: var(--font-default);
+}
+
+/* Retro font utility class for headers */
+.retro-font,
+.retro-font * {
+  font-family: var(--font-retro) !important;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.cy-btn {
+  background-color: var(--cy-white);
+  border: 1px solid var(--cy-dark-grey);
+  padding: 2px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--cy-blue);
+}
+
+.cy-btn:hover {
+  background-color: var(--cy-grey);
+}
+
+.cy-input {
+  border: 1px solid var(--cy-dark-grey);
+  padding: 4px;
+}

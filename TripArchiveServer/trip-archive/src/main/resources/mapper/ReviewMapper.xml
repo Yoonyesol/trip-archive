@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.triparchive.trip_archive.mapper.ReviewMapper">
+
+    <select id="findTripStatistics" resultType="com.triparchive.trip_archive.dto.MapStatisticsDto">
+        SELECT 
+            COUNT(review_id) as reviewCount,
+            COUNT(DISTINCT place_name) as placeCount,
+            COUNT(DISTINCT province) as regionCount
+        FROM reviews
+        WHERE trip_id = #{tripId}
+    </select>
+
+    <sql id="searchCriteria">
+        <where>
+            <choose>
+                <when test="scope == 'my'">
+                    AND r.username = #{myUsername}
+                </when>
+                <when test="scope == 'liked'">
+                    AND EXISTS (
+                        SELECT 1 FROM review_likes rl 
+                        WHERE rl.review_id = r.review_id 
+                        AND rl.username = #{myUsername}
+                    )
+                </when>
+                <when test="scope == 'team'">
+                    AND r.visibility = 'TEAM'
+                    AND EXISTS (
+                        SELECT 1 FROM trip_members tm 
+                        WHERE tm.trip_id = r.trip_id 
+                        AND tm.username = #{myUsername}
+                    )
+                </when>
+                <when test="scope == 'place'">
+                    AND (
+                        r.visibility = 'PUBLIC'
+                        OR (
+                            r.visibility = 'TEAM'
+                            OR(
+                            r.visibility = 'PRIVATE'
+                            AND r.trip_id = #{tripId}
+                    )
+
+                        )
+                    )
+                </when>
+                <otherwise>
+                    <!-- default case: public reviews (scope == 'all') -->
+                    AND r.visibility = 'PUBLIC'
+                </otherwise>
+            </choose>
+            
+            <if test="tripId != null">
+                AND r.trip_id = #{tripId}
+            </if>
+            <if test="province != null and province != ''">
+                AND r.province = #{province}
+            </if>
+            <if test="city != null and city != ''">
+                AND r.city = #{city}
+            </if>
+            <if test="placeName != null and placeName != ''">
+                AND r.place_name = #{placeName}
+            </if>
+        </where>
+    </sql>
+
+    <!-- Base Selection Columns -->
+    <sql id="reviewColumns">
+        r.review_id as reviewId,
+        r.content,
+        CONCAT(r.province, ' ', r.city) as region,
+        r.place_name as placeName,
+        r.rating,
+        u.nickname as author,
+        u.url as url,
+        r.start_date as startDate,
+        r.end_date as endDate,
+        r.visibility,
+        r.trip_id as tripId,
+        (SELECT COUNT(*) FROM review_likes WHERE review_id = r.review_id) as likesCount,
+        (SELECT COUNT(*) FROM comments WHERE review_id = r.review_id) as commentsCount,
+        (SELECT COUNT(*) > 0 FROM review_likes WHERE review_id = r.review_id AND username = #{myUsername}) as isLiked,
+        (r.username = #{myUsername}) as isMyReview,
+        r.created_at as createdAt
+    </sql>
+
+    <!-- Common Filters -->
+    <sql id="commonFilters">
+        <if test="tripId != null">AND r.trip_id = #{tripId}</if>
+        <if test="province != null and province != ''">AND r.province = #{province}</if>
+        <if test="city != null and city != ''">AND r.city = #{city}</if>
+        <if test="placeName != null and placeName != ''">AND r.place_name = #{placeName}</if>
+    </sql>
+
+    <!-- Sorting Logic -->
+    <sql id="sortLogic">
+        <choose>
+            <when test="sort == 'oldest'">ORDER BY r.created_at ASC</when>
+            <when test="sort == 'likes'">ORDER BY likesCount DESC, r.created_at DESC</when>
+            <otherwise>ORDER BY r.created_at DESC</otherwise>
+        </choose>
+        LIMIT #{limit} OFFSET #{offset}
+    </sql>
+
+    <select id="selectPlaceReviewStats" resultType="java.util.Map">
+        SELECT 
+            IFNULL(AVG(rating), 0.0) as avgRating, 
+            COUNT(*) as ratingCount
+        FROM reviews
+        WHERE place_name = #{placeName} AND visibility = 'PUBLIC'
+    </select>
+
+    <select id="selectPlaceRatingDistribution" resultType="java.util.Map">
+        SELECT rating, COUNT(*) as count
+        FROM reviews
+        WHERE place_name = #{placeName} AND visibility = 'PUBLIC'
+        GROUP BY rating
+    </select>
+
+    <!-- 1. Scope: My Reviews -->
+    <select id="countMyReviews" resultType="long">
+        SELECT COUNT(*)
+        FROM reviews r
+        WHERE r.username = #{myUsername}
+        <include refid="commonFilters"/>
+    </select>
+
+    <select id="selectMyReviews" resultType="com.triparchive.trip_archive.dto.ReviewResponseDto">
+        SELECT <include refid="reviewColumns"/>
+        FROM reviews r
+        JOIN users u ON r.username = u.username
+        WHERE r.username = #{myUsername}
+        <include refid="commonFilters"/>
+        <include refid="sortLogic"/>
+    </select>
+
+    <!-- 2. Scope: Team Reviews -->
+    <select id="countTeamReviews" resultType="long">
+        SELECT COUNT(*)
+        FROM reviews r
+        JOIN trip_members tm ON r.trip_id = tm.trip_id
+        WHERE tm.username = #{myUsername}
+        AND r.visibility = 'TEAM'
+        <include refid="commonFilters"/>
+    </select>
+
+    <select id="selectTeamReviews" resultType="com.triparchive.trip_archive.dto.ReviewResponseDto">
+        SELECT <include refid="reviewColumns"/>
+        FROM reviews r
+        JOIN users u ON r.username = u.username
+        JOIN trip_members tm ON r.trip_id = tm.trip_id
+        WHERE tm.username = #{myUsername}
+        AND r.visibility = 'TEAM'
+        <include refid="commonFilters"/>
+        <include refid="sortLogic"/>
+    </select>
+
+    <!-- 3. Scope: Liked Reviews -->
+    <select id="countLikedReviews" resultType="long">
+        SELECT COUNT(*)
+        FROM reviews r
+        JOIN review_likes rl ON r.review_id = rl.review_id
+        WHERE rl.username = #{myUsername}
+        <include refid="commonFilters"/>
+    </select>
+
+    <select id="selectLikedReviews" resultType="com.triparchive.trip_archive.dto.ReviewResponseDto">
+        SELECT <include refid="reviewColumns"/>
+        FROM reviews r
+        JOIN users u ON r.username = u.username
+        JOIN review_likes rl ON r.review_id = rl.review_id
+        WHERE rl.username = #{myUsername}
+        <include refid="commonFilters"/>
+        <include refid="sortLogic"/>
+    </select>
+
+    <!-- 4. Scope: Public (All) Reviews -->
+    <select id="countPublicReviews" resultType="long">
+        SELECT COUNT(*)
+        FROM reviews r
+        WHERE r.visibility = 'PUBLIC'
+        <include refid="commonFilters"/>
+    </select>
+
+    <select id="selectPublicReviews" resultType="com.triparchive.trip_archive.dto.ReviewResponseDto">
+        SELECT <include refid="reviewColumns"/>
+        FROM reviews r
+        JOIN users u ON r.username = u.username
+        WHERE r.visibility = 'PUBLIC'
+        <include refid="commonFilters"/>
+        <include refid="sortLogic"/>
+    </select>
+
+    <select id="selectImagesByReviewId" resultType="string">
+        SELECT image_url
+        FROM review_images
+        WHERE review_id = #{reviewId}
+        ORDER BY order_index ASC
+    </select>
+
+    <select id="selectReviewById" resultType="com.triparchive.trip_archive.dto.ReviewDetailResponseDto">
+        SELECT 
+            r.review_id as reviewId,
+            r.username as authorUsername,
+            r.content,
+            CONCAT(r.province, ' ', r.city) as region,
+            r.place_name as placeName,
+            r.rating,
+            u.nickname as author,
+            r.start_date as startDate,
+            r.end_date as endDate,
+            r.visibility,
+            r.trip_id as tripId,
+            r.created_at as createdAt,
+            (r.visibility = 'PUBLIC') as isPublic
+        FROM reviews r
+        JOIN users u ON r.username = u.username
+        WHERE r.review_id = #{reviewId}
+    </select>
+
+    <select id="selectReviewLikes" resultType="com.triparchive.trip_archive.dto.ReviewLikeDto">
+        SELECT 
+            u.username,
+            u.nickname
+        FROM review_likes rl
+        JOIN users u ON rl.username = u.username
+        WHERE rl.review_id = #{reviewId}
+        ORDER BY rl.created_at DESC
+    </select>
+
+    <select id="selectReviewComments" resultType="com.triparchive.trip_archive.dto.CommentDto">
+        SELECT 
+            c.comment_id as commentId,
+            c.username,
+            u.nickname,
+            c.content,
+            c.created_at as createdAt
+        FROM comments c
+        JOIN users u ON c.username = u.username
+        WHERE c.review_id = #{reviewId}
+        ORDER BY c.created_at ASC
+    </select>
+
+
+    <insert id="insertReview" useGeneratedKeys="true" keyProperty="reviewId">
+        INSERT INTO reviews (
+            username, trip_id, content, place_name, province, city, 
+            rating, start_date, end_date, visibility, created_at
+        ) VALUES (
+            #{username}, #{tripId}, #{content}, #{placeName}, #{province}, #{city},
+            #{rating}, #{startDate}, #{endDate}, #{visibility}, NOW()
+        )
+    </insert>
+
+    <insert id="insertReviewImages">
+        INSERT INTO review_images (review_id, image_url, order_index)
+        VALUES (#{reviewId}, #{imageUrl}, #{orderIndex})
+    </insert>
+
+    <update id="updateReview">
+        UPDATE reviews
+        SET 
+            <if test="content != null">content = #{content},</if>
+            <if test="placeName != null">place_name = #{placeName},</if>
+            <if test="province != null">province = #{province},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="rating != null">rating = #{rating},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="visibility != null">visibility = #{visibility},</if>
+            <if test="tripId != null">trip_id = #{tripId},</if>
+            updated_at = NOW()
+        WHERE review_id = #{reviewId}
+    </update>
+
+    <delete id="deleteReviewImages">
+        DELETE FROM review_images WHERE review_id = #{reviewId}
+    </delete>
+
+    <delete id="deleteReview">
+        DELETE FROM reviews WHERE review_id = #{reviewId}
+    </delete>
+
+    <select id="checkLike" resultType="int">
+        SELECT COUNT(*) FROM review_likes WHERE review_id = #{reviewId} AND username = #{username}
+    </select>
+
+    <insert id="addLike">
+        INSERT INTO review_likes (review_id, username) VALUES (#{reviewId}, #{username})
+    </insert>
+
+    <delete id="removeLike">
+        DELETE FROM review_likes WHERE review_id = #{reviewId} AND username = #{username}
+    </delete>
+
+    <select id="countLikes" resultType="int">
+        SELECT COUNT(*) FROM review_likes WHERE review_id = #{reviewId}
+    </select>
+
+    <insert id="insertComment">
+        INSERT INTO comments (review_id, username, content) VALUES (#{reviewId}, #{username}, #{content})
+    </insert>
+
+    <select id="selectCommentById" resultType="com.triparchive.trip_archive.dto.CommentDto">
+        SELECT comment_id, username, content, created_at
+        FROM comments
+        WHERE comment_id = #{commentId}
+    </select>
+
+    <update id="updateComment">
+        UPDATE comments
+        SET content = #{content}
+        WHERE comment_id = #{commentId}
+    </update>
+
+    <delete id="deleteComment">
+        DELETE FROM comments WHERE comment_id = #{commentId}
+    </delete>
+    <select id="selectReviews" resultType="com.triparchive.trip_archive.dto.ReviewResponseDto">
+        SELECT
+        r.review_id as reviewId,
+        r.content,
+        CONCAT(r.province, ' ', r.city) as region,
+        r.place_name as placeName,
+        r.rating,
+        u.nickname as author,
+        u.url as url,
+        r.start_date as startDate,
+        r.end_date as endDate,
+        r.visibility,
+        r.trip_id as tripId,
+        (SELECT COUNT(*) FROM review_likes WHERE review_id = r.review_id) as likesCount,
+        (SELECT COUNT(*) FROM comments WHERE review_id = r.review_id) as commentsCount,
+        (SELECT COUNT(*) > 0 FROM review_likes WHERE review_id = r.review_id AND username = #{myUsername}) as isLiked,
+        (r.username = #{myUsername}) as isMyReview,
+        r.created_at as createdAt
+        FROM reviews r
+        JOIN users u ON r.username = u.username
+        <include refid="searchCriteria"/>
+
+        <choose>
+            <when test="sort == 'oldest'">
+                ORDER BY r.created_at ASC
+            </when>
+            <when test="sort == 'likes'">
+                ORDER BY likesCount DESC, r.created_at DESC
+            </when>
+            <otherwise>
+                ORDER BY r.created_at DESC
+            </otherwise>
+        </choose>
+
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+</mapper>

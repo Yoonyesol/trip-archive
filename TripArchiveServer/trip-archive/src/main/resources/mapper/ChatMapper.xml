@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.triparchive.trip_archive.mapper.ChatMapper">
+
+    <insert id="insertMessage" parameterType="com.triparchive.trip_archive.entity.ChatMessage" useGeneratedKeys="true" keyProperty="messageId">
+        INSERT INTO chat_messages (trip_id, username, content, type, sent_at)
+        VALUES (#{tripId}, #{username}, #{content}, #{type}, #{sentAt})
+    </insert>
+
+    <resultMap id="ChatHistoryMap" type="com.triparchive.trip_archive.dto.ChatMessageDTO">
+        <id property="messageId" column="message_id"/>
+        <result property="tripId" column="trip_id"/>
+        <result property="username" column="username"/>
+        <result property="senderId" column="sender_id"/>
+        <result property="senderName" column="sender_name"/>
+        <result property="senderAvatar" column="sender_avatar"/>
+        <result property="content" column="content"/>
+        <result property="type" column="type"/>
+        <result property="timestamp" column="sent_at"/>
+    </resultMap>
+
+    <select id="getChatHistory" parameterType="long" resultMap="ChatHistoryMap">
+        SELECT
+            message_id,
+            trip_id,
+            username,
+            content,
+            type,
+            sent_at
+        FROM chat_messages
+        WHERE trip_id = #{tripId}
+        ORDER BY sent_at ASC
+    </select>
+
+</mapper>

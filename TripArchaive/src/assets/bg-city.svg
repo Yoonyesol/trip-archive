@@ -1,0 +1,45 @@
+<svg width="300" height="200" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+  <!-- Sky (Night) -->
+  <rect width="300" height="200" fill="#1A237E"/>
+  
+  <!-- Stars -->
+  <rect x="20" y="20" width="2" height="2" fill="#FFFFFF"/>
+  <rect x="50" y="50" width="2" height="2" fill="#FFFFFF"/>
+  <rect x="100" y="30" width="2" height="2" fill="#FFFFFF"/>
+  <rect x="200" y="40" width="2" height="2" fill="#FFFFFF"/>
+  <rect x="250" y="20" width="2" height="2" fill="#FFFFFF"/>
+  <rect x="280" y="60" width="2" height="2" fill="#FFFFFF"/>
+  
+  <!-- Moon -->
+  <rect x="250" y="30" width="20" height="20" fill="#FFF176"/>
+  <rect x="255" y="30" width="5" height="5" fill="#1A237E"/> <!-- Crater/Shape -->
+
+  <!-- Buildings (Back) -->
+  <rect x="10" y="80" width="40" height="120" fill="#3949AB"/>
+  <rect x="60" y="60" width="50" height="140" fill="#303F9F"/>
+  <rect x="120" y="90" width="40" height="110" fill="#283593"/>
+  <rect x="180" y="50" width="60" height="150" fill="#3949AB"/>
+  <rect x="260" y="100" width="30" height="100" fill="#303F9F"/>
+
+  <!-- Buildings (Front) -->
+  <rect x="30" y="120" width="50" height="80" fill="#5C6BC0"/>
+  <rect x="100" y="140" width="60" height="60" fill="#7986CB"/>
+  <rect x="200" y="130" width="50" height="70" fill="#5C6BC0"/>
+
+  <!-- Windows (Lit) -->
+  <rect x="35" y="130" width="5" height="5" fill="#FFF176"/>
+  <rect x="45" y="130" width="5" height="5" fill="#FFF176"/>
+  <rect x="35" y="140" width="5" height="5" fill="#FFF176"/>
+  
+  <rect x="110" y="150" width="5" height="5" fill="#FFF176"/>
+  <rect x="120" y="150" width="5" height="5" fill="#FFF176"/>
+  <rect x="110" y="160" width="5" height="5" fill="#FFF176"/>
+  
+  <rect x="210" y="140" width="5" height="5" fill="#FFF176"/>
+  <rect x="220" y="140" width="5" height="5" fill="#FFF176"/>
+  <rect x="210" y="150" width="5" height="5" fill="#FFF176"/>
+  <rect x="230" y="160" width="5" height="5" fill="#FFF176"/>
+
+  <!-- Ground -->
+  <rect x="0" y="190" width="300" height="10" fill="#212121"/>
+</svg>
