@@ -1,93 +1,171 @@
-# Enjoy_Trip_06조_윤예솔_하윤철
+# Trip Archive - 여행 계획 및 기록 공유 플랫폼
 
+## 👥 팀원 소개
 
+| 팀원   | 역할                                             |
+| ------ | ------------------------------------------------ |
+| 윤예솔 | Frontend Leader, UI/UX Design, Client Logic      |
+| 하윤철 | Backend Leader, Database Design, API Development |
 
-## Getting started
+## 📋 프로젝트 개요
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Trip Archive는 여행을 계획하고, 다녀온 여행의 추억을 기록하며 다른 사용자와 공유할 수 있는 통합 여행 플랫폼입니다. 실시간 동시 편집 기능을 통해 친구들과 함께 여행을 계획할 수 있으며, 직관적인 UI/UX로 편안한 사용자 경험을 제공합니다.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## 🚀 주요 기능
 
-## Add your files
+### 🗺️ 여행 계획 (Trip Planning)
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- **Drag & Drop 일정 관리**: 간편한 드래그 앤 드롭으로 여행 경로와 순서를 편집
+- **실시간 동시 편집**: WebSocket을 활용하여 여러 사용자가 동시에 일정 편집 및 커서 위치 공유
+- **일자별 경로 최적화**: 여행 일자별로 최적화된 경로 시각화 제공
+- **초대 코드 공유**: 간편한 초대 코드로 친구를 여행 계획에 초대
+
+### 📝 생생한 후기 (Review Board)
+
+- **멀티미디어 리뷰**: 사진과 함께 생생한 여행 후기 작성
+- **좋아요 기능**: 마음에 드는 리뷰 스크랩 및 좋아요 표시
+- **위치 기반 태그**: 리뷰 작성 시 방문한 관광지 태그 기능 (계획 연동)
+- **갤러리 뷰**: 사진 중심의 직관적인 리뷰 목록 조회
+
+### 💬 실시간 소통 (Live Chat)
+
+- **여행 그룹 채팅**: 여행 계획 멤버 간의 실시간 채팅 지원
+- **알림 서비스**: 새로운 메시지 및 일정 변경 사항 실시간 알림
+
+### 👤 사용자 관리
+
+- **보안 로그인**: JWT 기반의 안전한 인증 및 세션 관리
+- **마이페이지**: 내가 쓴 리뷰, 참여 중인 여행, 찜한 여행지 관리
+
+## 💻기술 스택
+
+### Frontend
+
+- **Framework**: Vue 3 (Composition API)
+- **Build Tool**: Vite
+- **State Management**: Pinia
+- **Styling**: SCSS (Sass), CSS Modules
+- **Map**: Kakao Maps API, D3.js (Geo visualizations)
+- **Real-time**: Socket.io Client, StompJS
+
+### Backend
+
+- **Language**: Java 21
+- **Framework**: Spring Boot 3.5.8
+- **ORM**: MyBatis 3.0.5
+- **Database**: MySQL 8.0+
+- **Security**: Spring Security, JWT (Json Web Token)
+- **External**: Firebase Admin SDK (Push Notifications)
+
+### Infrastructure & Tools
+
+- **Version Control**: Git, GitHub
+- **API Test**: Postman
+
+## 📁 폴더 구조
 
 ```
-cd existing_repo
-git remote add origin https://lab.ssafy.com/s14/a07/project/08_final/enjoy_trip_06-yys_hyc.git
-git branch -M master
-git push -uf origin master
+EnjoyTrip_06_YYS_HYC/
+├── TripArchaive/                  # Frontend (Vue.js)
+│   ├── src/
+│   │   ├── assets/                # 정적 자원 (이미지, 스타일)
+│   │   ├── components/            # 재사용 컴포넌트
+│   │   ├── stores/                # Pinia 상태 관리
+│   │   ├── views/                 # 페이지 뷰 (Attraction, Home, TripPlan 등)
+│   │   └── App.vue
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+│
+├── TripArchiveServer/             # Backend (Spring Boot)
+│   └── trip-archive/
+│       ├── src/
+│       │   ├── main/
+│       │   │   ├── java/com/triparchive/trip_archive/
+│       │   │   │   ├── config/        # 설정 파일 (Security, Web, WebSocket)
+│       │   │   │   ├── controller/    # API 컨트롤러 (Auth, Trip, Review 등)
+│       │   │   │   ├── dto/           # 데이터 전송 객체
+│       │   │   │   ├── entity/        # DB 엔티티 (User, Trip, Review 등)
+│       │   │   │   ├── service/       # 비즈니스 로직
+│       │   │   │   └── mapper/        # MyBatis 매퍼 인터페이스
+│       │   │   └── resources/
+│       │   │       ├── mapper/        # MyBatis XML 쿼리
+│       │   │       └── application.properties
+│       └── build.gradle
+│
+├── 발표자료/                       # 프로젝트 발표용 PPT
+└── 설계문서/                       # 요구사항 정의서, 유스케이스, ERD 등
 ```
 
-## Integrate with your tools
+## 🗄️ 데이터베이스 모델링 (ERD)
 
-- [ ] [Set up project integrations](https://lab.ssafy.com/s14/a07/project/08_final/enjoy_trip_06-yys_hyc/-/settings/integrations)
+주요 엔티티 관계는 다음과 같습니다:
 
-## Collaborate with your team
+- **User**: 사용자 정보 (이메일, 닉네임, 프로필 이미지)
+- **Trip**: 여행 정보 (제목, 기간, 초대코드)
+- **TripMember**: 여행 참여 멤버 (M:N 관계 해소)
+- **ItineraryItem**: 여행 상세 일정 (순서, 장소 정보)
+- **Review**: 여행 후기 게시글
+- **MapRegion**: 지역별 통계 및 메타 데이터
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+_(자세한 스키마 구조는 `설계문서` 디렉토리의 문서를 참조해주세요)_
 
-## Test and Deploy
+## 🔧 주요 API 엔드포인트
 
-Use the built-in continuous integration in GitLab.
+### Auth & User (`/api/auth`, `/api/users`)
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+- `POST /login`: 사용자 로그인
+- `POST /signup`: 회원가입
+- `GET /me`: 내 정보 조회
 
-***
+### Trip (`/api/trips`)
 
-# Editing this README
+- `POST /`: 여행 생성
+- `GET /{tripId}`: 여행 상세 조회
+- `POST /{tripId}/join`: 초대 코드로 여행 참여
+- `PUT /{tripId}/itinerary`: 일정 수정 (Drag & Drop 반영)
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### Chat (`/api/chat`)
 
-## Suggestions for a good README
+- `GET /history/{roomId}`: 채팅 내역 조회
+- `WS /ws-stomp`: 웹소켓 연결 엔드포인트
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### Review (`/api/reviews`)
 
-## Name
-Choose a self-explaining name for your project.
+- `GET /`: 리뷰 목록 조회
+- `POST /`: 리뷰 작성 (이미지 업로드 포함)
+- `POST /{reviewId}/like`: 좋아요 토글
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## 🛠️ 설치 및 실행 방법
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### 1. Backend 설정
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+```bash
+cd TripArchiveServer/trip-archive
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+# 데이터베이스 설정 (application.properties 참고)
+# MySQL DB 생성 및 설정 필요
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+# 빌드 및 실행
+./gradlew bootRun
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### 2. Frontend 설정
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```bash
+cd TripArchaive
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+# 의존성 설치
+npm install
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+# 개발 서버 실행
+npm run dev
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### 3. 접속
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+웹 브라우저에서 `http://localhost:5173` (Vite 기본 포트)으로 접속합니다.
 
-## License
-For open source projects, say how it is licensed.
+## 📝 라이선스
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+이 프로젝트는 SSAFY 1학기 관통 프로젝트의 일환으로 개발되었습니다.
